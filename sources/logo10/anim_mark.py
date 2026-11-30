@@ -1,7 +1,10 @@
 """Mark only (no text), dark store version: arches are drawn like a pen stroke, navy first then rose, then the nib."""
 import re, pathlib
+import sys
+V = sys.argv[1] if len(sys.argv) > 1 else 'dark'  # 'dark' or 'light'
+SRC = 'msndStore-dark.svg' if V == 'dark' else 'msndStore.svg'
 root = pathlib.Path(__file__).resolve().parents[2]
-s = (root/'msnd-brand/3-store/msndStore-dark.svg').read_text()
+s = (root/'msnd-brand/3-store'/SRC).read_text()
 inner = re.match(r'<svg[^>]*><svg[^>]*viewBox="([^"]*)">(.*?)</svg><path', s, re.S)
 vb, g = inner.group(1), inner.group(2)
 NAVY, ROSE = 'M94.8 860L449.9 330.0', 'M613.6 860L968.7 330.0'
@@ -25,4 +28,4 @@ css = '''.a,.b{stroke-dasharray:1 1;stroke-dashoffset:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.a,.b{stroke-dashoffset:0}}'''
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{float(w)/4:.0f}" height="{float(h)/4:.0f}"><style>{css}</style>{g}</svg>'
 out = root/'msnd-brand/3-store/animation'
-(out/'msndMark-draw-dark.svg').write_text(svg); print(len(svg))
+(out/f'msndMark-draw-{V}.svg').write_text(svg); print(len(svg))

@@ -1,7 +1,9 @@
 """Animated store bag icon (dark tile, no text): intro (once) and loader (loops)."""
-import re, pathlib
+import re, pathlib, sys
+V = sys.argv[1] if len(sys.argv) > 1 else 'dark'  # 'dark' (white bag on navy) or 'light' (navy bag on white)
+SRC = 'bag-white.svg' if V == 'dark' else 'bag-navy.svg'
 root = pathlib.Path(__file__).resolve().parents[2]
-s = (root/'msnd-brand/2-icons/store/bag-white.svg').read_text()
+s = (root/'msnd-brand/2-icons/store'/SRC).read_text()
 head = re.match(r'(<svg[^>]*>)', s).group(1)
 rect = re.search(r'<rect[^>]*/>', s).group(0)
 paths = re.findall(r'<path [^>]*/>', s[:s.index('<svg x="302')])
@@ -35,6 +37,6 @@ loop = base + '''
 @keyframes glow{0%,100%{opacity:1}50%{opacity:.92}}
 ''' + rm
 out = root/'msnd-brand/3-store/animation'
-for n, css in (('msndStore-bag-intro', intro), ('msndStore-bag-loader', loop)):
+for n, css in ((f'msndStore-bag-intro-{V}', intro), (f'msndStore-bag-loader-{V}', loop)):
     (out/f'{n}.svg').write_text(f'{head}<style>{css}</style>{shape}</svg>')
     print(n)
