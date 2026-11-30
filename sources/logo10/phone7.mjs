@@ -1,0 +1,12 @@
+import { chromium } from '../pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const R='/root/designer/logo10/',b64=f=>fs.readFileSync(f).toString('base64');
+const im=(n,css)=>`<img src="data:image/svg+xml;base64,${b64(`${R}svg/${n}.svg`)}" style="${css}">`;
+const font=[['arabic','U+0600-06FF,U+200C-200F'],['latin','U+0020-00FF']].map(([s,u])=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${b64(`/root/designer/cairo-${s}-700.woff2`)});font-weight:700;unicode-range:${u}}`).join('');
+const V=[['truck','أ  شاحنة توصيل'],['box','ب  صندوق شحن مسرع'],['pin','ج  طرد مع دبوس الموقع']];
+const home=`<div class="home">${['log-truck-a','log-box-b','log-pin-a','store3-a','icon-mem-dark'].map(n=>`${im(n,'width:84px;height:84px;filter:drop-shadow(0 3px 6px #0004)')}`).join('')}</div>`;
+const rows=V.map(([n,l])=>`<div class="c"><p>${l}</p><div class="r">${im(`log-${n}-a`,'width:225px;border:1px solid #dde3ea;border-radius:52px')}${im(`log-${n}-b`,'width:225px;border-radius:52px')}</div></div>`).join('');
+const body=`<h2>أيقونة اللوجستية والتوصيل</h2><div class="c"><p>على شاشة الجوال (مع المتجر والتطبيق)</p>${home}</div>${rows}`;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+await p.setContent(`<html dir="rtl"><style>${font}body{margin:0;padding:14px;background:#F4F6F8;color:#0B2D5B;font:700 22px C}h2{font-size:28px;margin:6px 4px 10px}.c{background:#fff;border-radius:18px;padding:14px 10px;margin-bottom:9px;text-align:center}.c p{margin:0 0 10px}.home{background:linear-gradient(160deg,#4b6fa8,#c58a6b);border-radius:16px;padding:20px 4px;display:flex;justify-content:space-around;direction:rtl}.r{display:flex;justify-content:space-around;align-items:center}</style>${body}</html>`);
+await p.waitForTimeout(600);await p.screenshot({path:`${R}phone/7-logistics.png`,fullPage:true});await b.close();

@@ -1,0 +1,10 @@
+import { chromium } from '../pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const R='/root/designer/logo10/',b64=f=>fs.readFileSync(f).toString('base64');
+const im=(n,css)=>`<img src="data:image/svg+xml;base64,${b64(`${R}svg/${n}.svg`)}" style="${css}">`;
+const font=[['arabic','U+0600-06FF,U+200C-200F'],['latin','U+0020-00FF']].map(([s,u])=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${b64(`/root/designer/cairo-${s}-700.woff2`)});font-weight:700;unicode-range:${u}}`).join('');
+const card=(w,l)=>`<div class="c"><p>${l}</p>${im(`m${w}-color`,'width:420px')}<div class="r">${im(`m${w}-color`,'width:44px')}${im(`m${w}-color`,'width:110px')}${im(`m${w}-color-rot`,'height:130px')}<div class="dark">${im(`m${w}-dark`,'width:120px')}</div></div></div>`;
+const body=`<h2>السماكة النهائية مع القلم</h2>${card(160,'160 (الحالية)')}${card(135,'135')}${card(115,'115')}`;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+await p.setContent(`<html dir="rtl"><style>${font}body{margin:0;padding:14px;background:#F4F6F8;color:#0B2D5B;font:700 24px C}h2{font-size:28px;margin:6px 4px 10px}.c{background:#fff;border-radius:18px;padding:10px;margin-bottom:9px;text-align:center}.c p{margin:0 0 6px}.dark{background:#071c3a;border-radius:12px;padding:8px}.r{display:flex;justify-content:space-around;align-items:center;direction:ltr;margin:8px 0}</style>${body}</html>`);
+await p.waitForTimeout(600);await p.screenshot({path:`${R}phone/1-thick.png`,fullPage:true});await b.close();

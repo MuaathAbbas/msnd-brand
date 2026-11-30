@@ -1,0 +1,12 @@
+import { chromium } from '../pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const R='/root/designer/logo10/',b64=f=>fs.readFileSync(f).toString('base64');
+const im=(n,css)=>`<img src="data:image/svg+xml;base64,${b64(`${R}svg/${n}.svg`)}" style="${css}">`;
+const font=[['arabic','U+0600-06FF,U+200C-200F'],['latin','U+0020-00FF']].map(([s,u])=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${b64(`/root/designer/cairo-${s}-700.woff2`)});font-weight:700;unicode-range:${u}}`).join('');
+const V=[['rose','أ  وردي أحمر (توتي)','#d6264f'],['crimson','ب  أحمر قرمزي','#c8102e'],['pink','ج  وردي','#e0457b']];
+const home=`<div class="home">${V.map(([n])=>im(`sc-${n}-bag-a`,'width:80px;height:80px;filter:drop-shadow(0 3px 6px #0004)')).join('')}${im('log2-c','width:80px;height:80px;filter:drop-shadow(0 3px 6px #0004)')}${im('icon-up-color','width:80px;height:80px;filter:drop-shadow(0 3px 6px #0004)')}</div>`;
+const rows=V.map(([n,l,c])=>`<div class="c"><p><span class="sw" style="background:${c}"></span>${l}</p><div class="r">${im(`sc-${n}-bag-a`,'width:200px;border:1px solid #dde3ea;border-radius:46px')}${im(`sc-${n}-bag-b`,'width:200px;border-radius:46px')}</div>${im(`sc-${n}-lock`,'width:400px;margin-top:12px')}<div class="dark">${im(`sc-${n}-lock-dark`,'width:380px')}</div></div>`).join('');
+const body=`<h2>ألوان المتجر</h2><div class="c"><p>على شاشة الجوال (مع اللوجستية والتطبيق)</p>${home}</div>${rows}`;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+await p.setContent(`<html dir="rtl"><style>${font}body{margin:0;padding:14px;background:#F4F6F8;color:#0B2D5B;font:700 22px C}h2{font-size:28px;margin:6px 4px 10px}.c{background:#fff;border-radius:18px;padding:14px 10px;margin-bottom:9px;text-align:center}.c p{margin:0 0 10px}.sw{display:inline-block;width:22px;height:22px;border-radius:6px;margin-left:8px;vertical-align:-3px}.home{background:linear-gradient(160deg,#4b6fa8,#c58a6b);border-radius:16px;padding:18px 4px;display:flex;justify-content:space-around;direction:rtl}.r{display:flex;justify-content:space-around;align-items:center}.dark{background:#071c3a;border-radius:12px;padding:12px 8px;margin-top:10px}</style>${body}</html>`);
+await p.waitForTimeout(600);await p.screenshot({path:`${R}phone/10-store-colors.png`,fullPage:true});await b.close();

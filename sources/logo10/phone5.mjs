@@ -1,0 +1,12 @@
+import { chromium } from '../pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const R='/root/designer/logo10/',b64=f=>fs.readFileSync(f).toString('base64');
+const im=(n,css)=>`<img src="data:image/svg+xml;base64,${b64(`${R}svg/${n}.svg`)}" style="${css}">`;
+const font=[['arabic','U+0600-06FF,U+200C-200F'],['latin','U+0020-00FF']].map(([s,u])=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${b64(`/root/designer/cairo-${s}-700.woff2`)});font-weight:700;unicode-range:${u}}`).join('');
+const O=[['store2-a','أ'],['store2-b','ب']];
+const home=`<div class="home">${[...O,['icon-mem-dark',''],['icon-up-color','']].map(([n,l])=>`<div class="app">${im(n,'width:88px;height:88px;filter:drop-shadow(0 3px 6px #0004)')}<span>${l||'&nbsp;'}</span></div>`).join('')}</div>`;
+const big=O.map(([n,l])=>`<div class="c"><p>${l}</p>${im(n,'width:420px;border:1px solid #dde3ea;border-radius:96px')}</div>`).join('');
+const body=`<h2>حقيبة المتجر بشكل واقعي</h2><div class="c"><p>على شاشة الجوال (مع أيقونتي التطبيق)</p>${home}</div>${big}`;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+await p.setContent(`<html dir="rtl"><style>${font}body{margin:0;padding:14px;background:#F4F6F8;color:#0B2D5B;font:700 22px C}h2{font-size:28px;margin:6px 4px 10px}.c{background:#fff;border-radius:18px;padding:14px 10px;margin-bottom:9px;text-align:center}.c p{margin:0 0 10px}.home{background:linear-gradient(160deg,#4b6fa8,#c58a6b);border-radius:16px;padding:20px 4px;display:flex;justify-content:space-around;direction:rtl}.app{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:20px}</style>${body}</html>`);
+await p.waitForTimeout(600);await p.screenshot({path:`${R}phone/5-bag.png`,fullPage:true});await b.close();

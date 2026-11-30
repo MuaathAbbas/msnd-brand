@@ -1,0 +1,12 @@
+import { chromium } from '../pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const R='/root/designer/logo10/',b64=f=>fs.readFileSync(f).toString('base64');
+const im=(n,css)=>`<img src="data:image/svg+xml;base64,${b64(`${R}svg/${n}.svg`)}" style="${css}">`;
+const font=[['arabic','U+0600-06FF,U+200C-200F'],['latin','U+0020-00FF']].map(([s,u])=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${b64(`/root/designer/cairo-${s}-700.woff2`)});font-weight:700;unicode-range:${u}}`).join('');
+const O=[['store-bag-solid','أ'],['store-bag-white','ب'],['store-bag-line','ج'],['store-cart','د'],['store-cart-dark','هـ']];
+const home=`<div class="home">${O.map(([n,l])=>`<div class="app">${im(n,'width:80px;height:80px;filter:drop-shadow(0 3px 6px #0004)')}<span>${l}</span></div>`).join('')}</div>`;
+const big=`<div class="grid">${O.map(([n,l])=>`<div>${im(n,'width:200px;border:1px solid #dde3ea;border-radius:46px')}<p>${l}</p></div>`).join('')}</div>`;
+const body=`<h2>أيقونة المتجر</h2><div class="c"><p>على شاشة الجوال</p>${home}</div><div class="c"><p>بحجم أكبر</p>${big}</div>`;
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+await p.setContent(`<html dir="rtl"><style>${font}body{margin:0;padding:14px;background:#F4F6F8;color:#0B2D5B;font:700 22px C}h2{font-size:28px;margin:6px 4px 10px}.c{background:#fff;border-radius:18px;padding:14px 10px;margin-bottom:9px;text-align:center}.c p{margin:0 0 10px}.home{background:linear-gradient(160deg,#4b6fa8,#c58a6b);border-radius:16px;padding:20px 4px;display:flex;justify-content:space-around;direction:rtl}.app{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:rtl}.grid p{margin:4px 0 0}</style>${body}</html>`);
+await p.waitForTimeout(600);await p.screenshot({path:`${R}phone/4-store.png`,fullPage:true});await b.close();
