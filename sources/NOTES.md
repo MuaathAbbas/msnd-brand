@@ -116,3 +116,4 @@
 
 ## 2026-11-30
 - طلب المستخدم صورة وSVG لشعار المتجر في الوضع الداكن: رُسمت `store-dark-preview.png` (1080x1350) من `msnd-brand/3-store/msndStore-dark.svg` وأُرسلت مع الـSVG. الـSVG بلا خلفية فيحتاج خلفية داكنة.
+- حركة المتجر الداكن: `sources/logo10/anim.py` يولّد `msnd-brand/3-store/animation/msndStore-intro-dark.svg` (فتح المتجر، تُشغَّل مرة) و`msndStore-loader-dark.svg` (تحميل، تتكرر). CSS داخل الـSVG، وتحترم reduced-motion. معاينة الإطارات: `anim-intro-frames.png`.
