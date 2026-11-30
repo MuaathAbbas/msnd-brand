@@ -118,3 +118,4 @@
 - طلب المستخدم صورة وSVG لشعار المتجر في الوضع الداكن: رُسمت `store-dark-preview.png` (1080x1350) من `msnd-brand/3-store/msndStore-dark.svg` وأُرسلت مع الـSVG. الـSVG بلا خلفية فيحتاج خلفية داكنة.
 - حركة المتجر الداكن: `sources/logo10/anim.py` يولّد `msnd-brand/3-store/animation/msndStore-intro-dark.svg` (فتح المتجر، تُشغَّل مرة) و`msndStore-loader-dark.svg` (تحميل، تتكرر). CSS داخل الـSVG، وتحترم reduced-motion. معاينة الإطارات: `anim-intro-frames.png`.
 - حركة أيقونة الحقيبة (بلا كتابة): `sources/logo10/anim_bag.py` يولّد `animation/msndStore-bag-intro.svg` (تسقط الحقيبة وترتد ثم ترسم المقبضان ويظهر الشعار) و`msndStore-bag-loader.svg` (قفزة متكررة). معاينة: `anim-bag-frames.png`.
+- حركة الشعار وحده (بلا كتابة) كأنه يُرسم بقلم: `sources/logo10/anim_mark.py` يولّد `animation/msndMark-draw-dark.svg`: يُرسم القوس الكحلي أولاً ثم الوردي ثم تظهر الريشة. معاينة: `anim-mark-frames.png` و`mark-draw-dark.gif`.
