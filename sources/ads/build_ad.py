@@ -12,14 +12,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORK = pathlib.Path(os.environ.get('AD_WORK', '/tmp/ad_work')); WORK.mkdir(parents=True, exist_ok=True)
 PIPER_PY = os.environ['PIPER_PY']; PIPER_MODEL = os.environ['PIPER_MODEL']
 FPS, SR = 30, 44100
+SPEED = float(os.environ.get('AD_SPEED', '1.2'))  # animation speed-up; scene durations below are real seconds
 ANIM = ROOT/'msnd-brand/3-store/animation'
 ICONS = ROOT/'msnd-brand/2-icons'
 
 # (name, duration s, voice text, voice offset inside scene)
 SCENES = [
-    ('s1', 4.2, 'مَتْجَرُكَ جَاهِزٌ بِدَقَائِق.', 0.95),
-    ('s2', 6.0, 'بِعْ، وَحَاسِبْ، وَأَوْصِلْ، مِنْ مَكَانٍ وَاحِد.', 0.45),
-    ('s3', 5.2, 'مُسْنَد سْتُور. ابْدَأِ الْآن.', 1.3),
+    ('s1', 3.8, 'مَتْجَرُكَ جَاهِزٌ بِدَقَائِق.', 0.7),
+    ('s2', 5.0, 'بِعْ، وَحَاسِبْ، وَأَوْصِلْ، مِنْ مَكَانٍ وَاحِد.', 0.3),
+    ('s3', 4.6, 'مُسْنَد سْتُور. ابْدَأِ الْآن.', 1.0),
 ]
 
 
@@ -46,7 +47,7 @@ body{background:radial-gradient(ellipse at 50% 38%,#16223d 0%,#0b1220 62%);font-
 
 
 def page(name, dur, body, css, fadeout=True):
-    delay = dur - 0.3 if fadeout else 999
+    delay = (dur - 0.3)*SPEED if fadeout else 999
     css_all = BASE_CSS.replace('@@FOUTDELAY@@', f'{delay:.2f}') + css
     return f'<!doctype html><meta charset="utf-8"><style>{css_all}</style><body>{body}</body>'
 
@@ -54,7 +55,7 @@ def page(name, dur, body, css, fadeout=True):
 def scene_pages():
     out = {}
     bag = (ANIM/'msndStore-bag-intro-dark.svg').read_text()
-    out['s1'] = page('s1', 4.2,
+    out['s1'] = page('s1', SCENES[0][1],
         f'<div class="hero">{bag}</div><div class="t">متجرك جاهز <span class="rose">بدقائق</span></div>',
         '.hero svg{width:640px;height:640px;display:block}'
         '.t{font-size:104px;font-weight:700;line-height:1.3;animation:up .6s cubic-bezier(.2,.9,.3,1) 1.5s both}')
@@ -62,13 +63,13 @@ def scene_pages():
     rh = ''.join(
         f'<div class="row" style="animation-delay:{d}s"><img src="{b64(ICONS/ic, "image/svg+xml")}"><span>{w}</span></div>'
         for w, ic, d in rows)
-    out['s2'] = page('s2', 6.0, f'<div class="rows">{rh}</div><div class="t rose">مِنْ مَكَانٍ وَاحِد</div>',
+    out['s2'] = page('s2', SCENES[1][1], f'<div class="rows">{rh}</div><div class="t rose">مِنْ مَكَانٍ وَاحِد</div>',
         '.rows{display:flex;flex-direction:column;gap:56px;align-items:flex-start;width:640px}'
         '.row{display:flex;align-items:center;gap:48px;animation:pop .5s cubic-bezier(.2,1.2,.4,1) both}'
         '.row img{width:210px;height:210px}.row span{font-size:128px;font-weight:700}'
         '.t{font-size:84px;font-weight:700;animation:up .6s cubic-bezier(.2,.9,.3,1) 3.4s both}')
     mark = (ANIM/'msndMark-draw-dark.svg').read_text()
-    out['s3'] = page('s3', 5.2,
+    out['s3'] = page('s3', SCENES[2][1],
         f'<div class="mk">{mark}</div><div class="wm" dir="ltr">msnd<span class="rose">Store</span></div><div class="btn">ابدأ الآن</div>',
         '.mk svg{width:860px;height:auto;display:block}'
         '.wm{font-size:150px;font-weight:700;line-height:1;animation:up .6s cubic-bezier(.2,.9,.3,1) 2.7s both}'
@@ -88,14 +89,14 @@ def render_frames():
     (WORK/'frames').mkdir(exist_ok=True)
     js = r'''
 const {chromium}=require('playwright');const fs=require('fs');
-(async()=>{const W=process.argv[2];const cfg=JSON.parse(fs.readFileSync(W+'/cfg.json'));
+(async()=>{const W=process.argv[2];const SPEED=parseFloat(process.argv[3]);const cfg=JSON.parse(fs.readFileSync(W+'/cfg.json'));
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
 for(const s of cfg){await p.goto('file://'+W+'/'+s.name+'.html');await p.waitForTimeout(600);
- for(let i=0;i<s.n;i++){await p.evaluate(t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t}),i*1000/30);
+ for(let i=0;i<s.n;i++){await p.evaluate(t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t}),i*1000/30*SPEED);
   await p.screenshot({path:W+'/frames/f'+String(s.start+i).padStart(4,'0')+'.jpg',type:'jpeg',quality:94});}}
 await b.close()})()'''
     (WORK/'render.js').write_text(js)
-    subprocess.run(['node', str(WORK/'render.js'), str(WORK)], check=True)
+    subprocess.run(['node', str(WORK/'render.js'), str(WORK), str(SPEED)], check=True)
     return n0
 
 
@@ -140,10 +141,10 @@ def audio(total):
         k = 60; lp = np.convolve(nz, np.ones(k)/k, mode='same'); add(lp*np.sin(np.pi*tt/0.5)**2*6, at, g)
     off = [0.0]
     for _, d, _, _ in SCENES: off.append(off[-1]+d)
-    pop(off[0]+0.75, 220, .5); pop(off[0]+1.07, 330, .35); pop(off[0]+1.9, 900, .2)   # bag landing + bounce + text
-    for d in (0.35, 1.15, 1.95): pop(off[1]+d, 760, .35)
-    pop(off[1]+3.4, 900, .2); whoosh(off[1]-0.15); whoosh(off[2]-0.15)
-    ding(off[2]+2.35); pop(off[2]+2.7, 800, .25); pop(off[2]+3.5, 700, .35)
+    pop(off[0]+0.75/SPEED, 220, .5); pop(off[0]+1.07/SPEED, 330, .35); pop(off[0]+1.9/SPEED, 900, .2)   # bag landing + bounce + text
+    for d in (0.35, 1.15, 1.95): pop(off[1]+d/SPEED, 760, .35)
+    pop(off[1]+3.4/SPEED, 900, .2); whoosh(off[1]-0.15); whoosh(off[2]-0.15)
+    ding(off[2]+2.35/SPEED); pop(off[2]+2.7/SPEED, 800, .25); pop(off[2]+3.5/SPEED, 700, .35)
     # voice
     for i, (name, d, text, vo) in enumerate(SCENES):
         wavp = WORK/f'{name}.wav'
