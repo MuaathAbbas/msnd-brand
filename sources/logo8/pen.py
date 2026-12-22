@@ -35,9 +35,19 @@ def leg_region(cx,top):
        f'L{E[0]+S*900:.1f} {E[1]+900:.1f}L-900 {E[1]+900:.1f}Z')
     return d,yip
 
-def mark(leg='none',dark=False,shadow=True,legB=False,cutB=None,extra='',xdefs='',holeB=None,over='',under='',under_mask=''):
-    """cutB=(xl,xr): hide B between two vertical lines instead of the halo; extra: drawn last inside the clip."""
-    bg='#071c3a' if dark else '#ffffff';half=S*H;shift=1.21*half;cA=half+W;cB=cA+shift;top=BASE-H
+def weave_clip(cx,top,width):
+    """Keep both sides of A's descending leg. Only this straight section crosses B."""
+    # Convert the perpendicular half-width and gap to horizontal offsets.
+    dx=(W/2+GAP)*math.hypot(1,S)
+    bottom=BASE+W
+    x0=cx-S*top
+    x1=cx+S*(bottom-top)
+    return (f'M0 0H{x0-dx:.3f}L{x1-dx:.3f} {bottom}H0Z'
+            f'M{width} 0H{x0+dx:.3f}L{x1+dx:.3f} {bottom}H{width}Z')
+
+def mark(leg='none',dark=False,shadow=True,legB=False,cutB=None,extra='',xdefs='',holeB=None,over='',under='',under_mask='',under_cutout=''):
+    """cutB=(xl,xr): use a vertical gap instead of the weave; extra: drawn last inside the clip."""
+    half=S*H;shift=1.21*half;cA=half+W;cB=cA+shift;top=BASE-H
     A,B=arch(cA,H,S,R,'line'),arch(cB,H,S,R,'line')
     regA,yip=leg_region(cA,top);regB,_=leg_region(cB,top)
     a,b,c=('#3f86f0','#1e56b8','#163f8f') if dark else ('#0a4aae','#0B2D5B','#061a45')
@@ -59,9 +69,13 @@ def mark(leg='none',dark=False,shadow=True,legB=False,cutB=None,extra='',xdefs='
     if holeB:
         body=f'<g clip-path="url(#holeB)">{body}</g>'
         defs+=f'<clipPath id="holeB"><path clip-rule="evenodd" d="M-900 -900H5000V3000H-900Z{holeB}"/></clipPath>'
-    body+=under   # drawn with B, under A's shadow and halo (e.g. a nib emerging from beneath A)
+    body+=under   # e.g. a nib emerging from beneath A
     if shadow: body+=f'<g mask="url(#onB)"><g filter="url(#blur)" opacity="{.6 if dark else .45}">{st(A,"#001018",W+2*GAP+10)}</g></g>'
-    body+=('' if cutB else st(A,bg,W+2*GAP))+st(A,'url(#gA)')
+    if not cutB:
+        # Clip B, its nib and the shadow together. Never paint a background around A.
+        defs+=f'<clipPath id="weave"><path clip-rule="evenodd" d="{weave_clip(cA,top,Wd)}{under_cutout}"/></clipPath>'
+        body=f'<g clip-path="url(#weave)">{body}</g>'
+    body+=st(A,'url(#gA)')
     if legfill: body+=f'<g clip-path="url(#legA)">{st(A,legfill)}</g>'
     body+=extra
     if cutB: defs+=f'<clipPath id="cutB"><rect x="-900" y="-900" width="{cutB[0]+900:.1f}" height="3000"/><rect x="{cutB[1]:.1f}" y="-900" width="5000" height="3000"/></clipPath>'

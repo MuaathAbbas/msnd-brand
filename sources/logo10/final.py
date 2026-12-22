@@ -8,9 +8,8 @@ O=Path('/root/designer/logo10/svg')
 def build(w,dark):
     pen.W=w;pen.GAP=round(22*w/160)
     ideas.W,ideas.GAP=w,pen.GAP;ideas.hw=w*ideas.k/2;ideas.cA=ideas.half+w;ideas.cB=ideas.cA+1.21*ideas.half
-    bg='#071c3a' if dark else '#ffffff'
-    o,d=ideas.nib6(bg)
-    return pen.mark('shade',dark,legB=True,holeB=ideas.HOLE,under=o,under_mask=d)[0]
+    o,d,cut=ideas.nib6()
+    return pen.mark('shade',dark,legB=True,holeB=ideas.HOLE,under=o,under_mask=d,under_cutout=cut)[0]
 if __name__=='__main__':
     for w in (160,135,115):
         for dark,v in ((0,'color'),(1,'dark')):
