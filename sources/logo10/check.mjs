@@ -5,6 +5,30 @@ const files=walk(R).filter(f=>f.endsWith('.svg')&&!f.includes('4-motion'));
 const bg=f=>f.includes('/dark/')?'#071c3a':f.includes('/white/')?'#000':'#fff';
 const cells=files.map(f=>`<div style="background:${bg(f)};border:1px solid #ccc;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center"><img src="data:image/svg+xml;base64,${fs.readFileSync(f).toString('base64')}" style="max-width:150px;max-height:110px"><span style="font:9px sans-serif;color:#888">${f.replace(R,'')}</span></div>`).join('');
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:200},deviceScaleFactor:2});
+// A white canvas hides an accidental white outline. Check the actual alpha at
+// the approved mark's native coordinates, including both sides of the weave.
+async function checkTransparency(src) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const alpha = (x, y) => pixels[4 * ((y - 86) * canvas.width + x) + 3]; // viewBox starts at y=86
+    for (const [x, y] of [[564,168], [244,500], [429,500], [885,500], [766,600], [730,687], [709,717]]) {
+        if (alpha(x, y) !== 0) throw new Error(`Expected transparency at ${x},${y}`);
+    }
+    for (const [x, y] of [[336,500], [792,500], [920,485], [742,657]]) {
+        if (alpha(x, y) !== 255) throw new Error(`Missing ink at ${x},${y}`);
+    }
+}
+for (const variant of ['color', 'dark', 'black', 'white']) {
+    const svg = fs.readFileSync(path.join(R, '1-logo', variant, 'mark.svg'));
+    await p.evaluate(checkTransparency, 'data:image/svg+xml;base64,' + svg.toString('base64'));
+}
 await p.setContent(`<body style="margin:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${cells}</body>`);
 await p.waitForTimeout(500);await p.screenshot({path:'/root/designer/logo10/phone/12-package.png',fullPage:true});
 // motion frames

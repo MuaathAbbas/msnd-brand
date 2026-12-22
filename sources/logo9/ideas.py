@@ -116,11 +116,11 @@ def nib5(bg,fill='url(#gB)',ys=600,vt=-.32,hole=.52,shade=True):
     o+=f'<path d="M{T_[0]:.1f} {T_[1]:.1f}L{H_[0]:.1f} {H_[1]:.1f}" stroke="{bg}" stroke-width="4" stroke-linecap="round"/>'
     o+=f'<circle cx="{H_[0]:.1f}" cy="{H_[1]:.1f}" r="{W*.055:.1f}" fill="{bg}"/>'
     return o,d
-def nib6(bg,fill='url(#gB)',ys=575,w0=.5,va=0.,ht=.50,hr=.07):
+def nib6(fill='url(#gB)',ys=575,w0=.5,va=0.,ht=.50,hr=.07):
     """Classic symmetric fountain-pen nib on an axis parallel to B's left leg (offset va*W toward the
     outer side when negative), half-width w0*W at its base (hidden under A). Edges leave the base along
     the leg, then taper to a fine elongated point on the baseline. Slit on the axis to a round breather
-    hole; the inner half is darker (the ridge). Returns (svg, outline_d)."""
+    hole; the inner half is darker (the ridge). Returns (svg, outline_d, cutout_d)."""
     global HOLE
     ux,uy=-S/k,1/k;nx,ny=1/k,S/k;v0=va*W;w=w0*W
     Sp=(cB-S*(ys-top),ys);L=(BASE-1-ys-S/k*v0)*k
@@ -135,10 +135,13 @@ def nib6(bg,fill='url(#gB)',ys=575,w0=.5,va=0.,ht=.50,hr=.07):
     d=f'M{pts(lo)}L{pts(ri[::-1])}Z'
     o=f'<path d="{d}" fill="{fill}"/>'
     o+=f'<path d="M{pts(ri)}L{pts(ax[::-1])}Z" fill="#000" opacity=".22"/>'
-    H_=P(ht*L,v0);T_=P(L-3,v0)
-    o+=f'<path d="M{T_[0]:.1f} {T_[1]:.1f}L{H_[0]:.1f} {H_[1]:.1f}" stroke="{bg}" stroke-width="5" stroke-linecap="round"/>'
-    o+=f'<circle cx="{H_[0]:.1f}" cy="{H_[1]:.1f}" r="{hr*W:.1f}" fill="{bg}"/>'
-    return o,d
+    # One cutout for the slit and breather, so neither the ridge nor shadow fills it.
+    r=hr*W
+    half_slit=2.5
+    join=ht*L+math.sqrt(r*r-half_slit*half_slit)
+    cut=(f'M{pts([(L,v0+half_slit),(join,v0+half_slit)])}'
+         f'A{r:.1f} {r:.1f} 0 1 0 {pts([(join,v0-half_slit),(L,v0-half_slit)])}Z')
+    return o,d,cut
 def sep_cut():
     xs=[]
     for a in (-hw,hw):
