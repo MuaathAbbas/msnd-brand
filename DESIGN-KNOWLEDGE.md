@@ -108,7 +108,7 @@ The triangle left between the arches was turned into a fountain-pen nib. It took
   - A 3D bag read as a **cube** ("it became a cube"): rejected.
   - The first flat bag's single long handle read as a **padlock**: rejected.
   - Final: a **flat trapezoid bag, narrower at the top and wider at the bottom**, a folded top band, two long thin rope handles (back one darker) through two grommets. Handle width `HW=12`, centres `FC,BC,SP=497,533,200`. Code: `logo10/bag3.py`.
-- **Logistics icon**: a **map location pin** with the mark inside a white disc and a pen nib drawing a flourish (`logo10/services.cjs`). A truck, a box and a parcel-with-pin were drawn first; the owner asked for the pin.
+- **Logistics icon**: a **map location pin** with the mark inside its head and a short curve at the split tip (`logo10/services.cjs`). A truck, a box and a parcel-with-pin were drawn first; the owner asked for the pin.
   - First pin had a mismatched circle and triangle. Fix: classic proportions, head radius 7K, tip 13K below the centre, `K=35`, sides leaving the circle at its widest points and curving smoothly into the tip. Tangent points via `acos(R/d)` were wrong the first time.
   - Options C (teal pin on white) and D (teal pin on navy) were kept for theme switching.
   - Owner asked for the mark inside the disc to be larger (`disc r=R-34`, mark width 365).
@@ -139,7 +139,7 @@ Pure SVG/SMIL, so it plays in a browser and inside an `<img>` tag.
 
 ## 8. Package layout and usage rules
 
-`package.py` builds `msnd-brand/` and `msnd-brand.zip` (66 SVGs + a README).
+`package.py` builds `msnd-brand/` and `msnd-brand.zip` (68 SVGs + a README).
 
 - `1-logo/{color,dark,black,white}/` — every variant. **Each folder is made for one background**:
   `color` → white or light; `dark` → navy `#071c3a`; `black` → one colour on white; `white` → one colour on black `#000`.
@@ -233,7 +233,7 @@ logo10/thuluth.py         «مُسْنَد» outlined from Layla Thuluth
 logo10/black.py           black and white one-colour versions
 logo10/bag3.py            store bag icon
 logo10/pin.py             former pin studies
-logo10/services.cjs       four service icons and updated pins
+logo10/services.cjs       four flat service icons, pencil alternative and three pin treatments
 logo10/edge-motion.cjs    light tracing the mark, synced to the 135-unit silhouette
 logo10/lettering.cjs      two alternate Arabic wordmarks
 logo10/storecol.py        store colour palettes and msndStore lockup
