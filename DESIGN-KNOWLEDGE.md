@@ -93,7 +93,7 @@ The triangle left between the arches was turned into a fountain-pen nib. It took
 `uharfbuzz` was not installable in the sandbox, so Arabic text was converted to paths in two ways:
 
 **Method A — manual shaping (used for `thuluth.py`).** The fonts only have a GSUB table (no GPOS), so contextual forms are looked up by hand: for مسند use `meeminitial`, `seenmedial`, `noonmedial`, `dalfinal` (Cairo: `uniFEE3 uniFEB4 uniFEE8 uniFEAA`). Glyphs are laid right-to-left using `hmtx` advances and drawn with `SVGPathPen` + `TransformPen`.
-- Layla's *medial noon* has **no dot**; the dot was added by cloning the smaller contour of `behmedial` and placing it above the noon's tooth.
+- In the bundled Layla Thuluth, `noonmedial` includes the dot. Adding a second diamond makes مسند look like مستد. Place the fatha above the existing dot.
 - Harakat (`damma`, `sukun`, `fatha`) are centred over their letter, a fixed gap above it (or above the dot).
 
 **Method B — Chromium + Poppler (verified working, used to check results).** Shape with Chromium (full OpenType), print to PDF, then `pdftocairo -svg` gives true outlines. Useful when GSUB lookups are more complex than the hand method can handle.
@@ -108,7 +108,7 @@ The triangle left between the arches was turned into a fountain-pen nib. It took
   - A 3D bag read as a **cube** ("it became a cube"): rejected.
   - The first flat bag's single long handle read as a **padlock**: rejected.
   - Final: a **flat trapezoid bag, narrower at the top and wider at the bottom**, a folded top band, two long thin rope handles (back one darker) through two grommets. Handle width `HW=12`, centres `FC,BC,SP=497,533,200`. Code: `logo10/bag3.py`.
-- **Logistics icon**: a **map location pin** with the mark inside a white disc (`logo10/pin.py`). A truck, a box and a parcel-with-pin were drawn first; the owner asked for the pin.
+- **Logistics icon**: a **map location pin** with the mark inside a white disc and a pen nib drawing a flourish (`logo10/services.cjs`). A truck, a box and a parcel-with-pin were drawn first; the owner asked for the pin.
   - First pin had a mismatched circle and triangle. Fix: classic proportions, head radius 7K, tip 13K below the centre, `K=35`, sides leaving the circle at its widest points and curving smoothly into the tip. Tangent points via `acos(R/d)` were wrong the first time.
   - Options C (teal pin on white) and D (teal pin on navy) were kept for theme switching.
   - Owner asked for the mark inside the disc to be larger (`disc r=R-34`, mark width 365).
@@ -139,17 +139,18 @@ Pure SVG/SMIL, so it plays in a browser and inside an `<img>` tag.
 
 ## 8. Package layout and usage rules
 
-`package.py` builds `msnd-brand/` and `msnd-brand.zip` (47 SVGs + a README).
+`package.py` builds `msnd-brand/` and `msnd-brand.zip` (66 SVGs + a README).
 
 - `1-logo/{color,dark,black,white}/` — every variant. **Each folder is made for one background**:
   `color` → white or light; `dark` → navy `#071c3a`; `black` → one colour on white; `white` → one colour on black `#000`.
-  The weave gap, the nib slit and its hole are painted in the **background colour**, so a variant on the wrong background shows seams. This is a known trade-off, stated in the README.
-- `2-icons/{app,store,store-variants,logistics}/`
+  The weave gap, nib slit and breather hole are transparent. Pick each treatment for contrast.
+- `1-logo/lettering/{diwani,sanaa}/` — alternate outlines for the word مسند.
+- `2-icons/{app,store,store-variants,logistics,services}/`
 - `3-store/msndStore*.svg`
 - `4-motion/*.svg`
 - All text is outlined paths. No font is needed to open any file.
 
-One-colour versions (`black.py`): replace every mark colour by one ink, remove the shading overlays and the blurred shadow. Gaps remain in the background colour.
+One-colour versions (`black.py`): replace every mark colour by one ink, remove the shading overlays and the blurred shadow. The openings remain transparent.
 
 ---
 
@@ -231,7 +232,10 @@ logo10/lockup.py          English and Musnad lockups
 logo10/thuluth.py         «مُسْنَد» outlined from Layla Thuluth
 logo10/black.py           black and white one-colour versions
 logo10/bag3.py            store bag icon
-logo10/pin.py             logistics pin icon
+logo10/pin.py             former pin studies
+logo10/services.cjs       four service icons and updated pins
+logo10/edge-motion.cjs    light tracing the mark, synced to the 135-unit silhouette
+logo10/lettering.cjs      two alternate Arabic wordmarks
 logo10/storecol.py        store colour palettes and msndStore lockup
 logo10/package.py         builds msnd-brand/ and the zip
 social/*.mjs              social avatars and covers
