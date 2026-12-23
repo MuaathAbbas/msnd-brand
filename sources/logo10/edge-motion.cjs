@@ -108,4 +108,4 @@ if(require.main===module){
  const dir=path.join(root,'4-motion');fs.mkdirSync(dir,{recursive:true});
  for(const mode of Object.values(modes))fs.writeFileSync(path.join(dir,mode.file),compile(root,mode));
 }
-module.exports={compile,modes,flows,duration,passes,penEnvelope,pulse,stage,source};
+module.exports={compile,modes,flows,duration,passes,penEnvelope,pulse,stage,source,measure};

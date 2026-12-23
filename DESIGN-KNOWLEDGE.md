@@ -139,7 +139,7 @@ Pure SVG/SMIL, so it plays in a browser and inside an `<img>` tag.
 
 ## 8. Package layout and usage rules
 
-`package.py` builds `msnd-brand/` and `msnd-brand.zip` (74 SVGs + a README).
+`package.py` builds `msnd-brand/` and `msnd-brand.zip` (80 SVGs + a README).
 
 - `1-logo/{color,dark,black,white}/` — every variant. **Each folder is made for one background**:
   `color` → white or light; `dark` → navy `#071c3a`; `black` → one colour on white; `white` → one colour on black `#000`.
@@ -234,6 +234,7 @@ logo10/black.py           black and white one-colour versions
 logo10/bag3.py            store bag icon
 logo10/pin.py             former pin studies
 logo10/services.cjs       four flat service icons, pencil alternative and three pin treatments
+logo10/trace.cjs          two lights draw the outlines, followed by an edge-to-centre fill
 logo10/draw.cjs           one-point ribbon reveal with original colours and weave
 logo10/edge-motion.cjs    light tracing the mark, synced to the 135-unit silhouette
 logo10/lettering.cjs      two alternate Arabic wordmarks
