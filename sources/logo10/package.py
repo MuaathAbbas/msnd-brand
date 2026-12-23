@@ -1,10 +1,10 @@
 """Build the final SVG-only brand package (2026-11-24) into /root/designer/msnd-brand/ and zip it.
 Everything is outlined paths (no font needed). Colours are provisional: the user will change them later."""
-import sys,re,shutil,zipfile;sys.path.insert(0,'/root/designer/logo10')
+import sys,re,shutil,zipfile,subprocess;sys.path.insert(0,'/root/designer/logo10')
 from pathlib import Path
 from final import build
 from musnad import rot_of
-import lockup,icon,bag3,pin,storecol,black,thuluth
+import lockup,icon,bag3,storecol,black,thuluth
 from store import box
 OUT=Path('/root/designer/msnd-brand');shutil.rmtree(OUT,ignore_errors=True)
 NAVY,INKN='#071c3a','#0B2D5B';ROSE=storecol.PAL['rose']
@@ -22,15 +22,15 @@ MARK={'color':build(135,0),'dark':build(135,1),'black':black.mark_svg(),'white':
 TXT={'color':INKN,'dark':'#ffffff','black':'#000000','white':'#ffffff'}
 def ar(mark,ink):
     """Mark on the right, «مُسْنَد» in Thuluth (outlined) on its left."""
-    m,h=nest(mark,0,0,460);W=1200;m,h=nest(mark,W-460,0,460)
+    W=1200;m,h=nest(mark,W-460,0,460)
     t,xl,ty,by=thuluth.word(300,ink,xr=W-460-50,base=h*.86)
-    return doc(W-xl+20,max(by,h)-min(ty,0)+20,m+t,xl-10,min(ty,0)-10)
+    return doc(W-xl+20,max(by,h)-min(ty,0)+20,'<title>مُسْنَد</title>'+m+t,xl-10,min(ty,0)-10)
 def stack(mark,ink):
     W=1000;m,mh=nest(mark,(W-600)/2,0,600)
     t,xl,ty,by=thuluth.word(300,ink,xr=0,base=0);aw=-xl
     t,xl,ty,by=thuluth.word(300,ink,xr=(W+aw)/2,base=mh+60-ty)
     _,lw=lockup.latin('msndApp',0,0,96,ink,6);t2,_=lockup.latin('msndApp',(W-lw)/2,by+130,96,ink,6)
-    return doc(W,by+170,m+t+t2,0,-20)
+    return doc(W,by+170,'<title>مُسْنَد — msndApp</title>'+m+t+t2,0,-20)
 for v,mk in MARK.items():
     save(f'1-logo/{v}/mark.svg',mk);save(f'1-logo/{v}/mark-rotated.svg',rot_of(mk)[0])
     save(f'1-logo/{v}/arabic-thuluth.svg',ar(mk,TXT[v]));save(f'1-logo/{v}/arabic-english-stacked.svg',stack(mk,TXT[v]))
@@ -63,9 +63,10 @@ V={'1-rose-bag-white-navy':('#ffffff',R,RB,RH,INKN,NAVY,'#ffffff',INKN),
    '5-navy-bag-on-rose':(R,NAVY,'#0c2748','#020b18','#ffffff','#e8edf3','#ffffff','#ff8fa6'),
    '6-rose-bag-on-white-rose-light':('#ffffff',R,RB,RH,'#ff8fa6',INKN,'#ffffff','#ffd1db')}
 for n,a in V.items(): save(f'2-icons/store-variants/{n}.svg',variant(*a))
-# ---- logistics ----
-save('2-icons/logistics/pin-white.svg',pin.pin('#ffffff',pin.T1,0,disc='#ffffff',shadow=NAVY))
-save('2-icons/logistics/pin-navy.svg',pin.pin(NAVY,pin.T1,0,disc='#ffffff',shadow='#ffffff'))
+# Services (including both pin backgrounds), lettering alternatives and edge lights.
+# Each compiler uses the approved marks above. No third-party npm modules needed.
+for script in ('services.cjs','lettering.cjs','edge-motion.cjs'):
+    subprocess.run(['node',str(Path(__file__).with_name(script)),str(OUT)],check=True)
 # ---- motion (SMIL, plays in browsers and inside <img>) ----
 def loading(mark,bg=None):
     a,b,c,d=vb(mark)
@@ -79,7 +80,7 @@ def splash():
     t,xl,ty,by=thuluth.word(240,'#ffffff',xr=0,base=0);aw=-xl;t,xl,ty,by=thuluth.word(240,'#ffffff',xr=(W+aw)/2,base=my+mh+80-ty)
     _,lw=lockup.latin('msndApp',0,0,72,'#9fc9ff',6);t2,_=lockup.latin('msndApp',(W-lw)/2,by+110,72,'#9fc9ff',6)
     fade=lambda beg:f'<animate attributeName="opacity" from="0" to="1" begin="{beg}s" dur=".5s" fill="freeze"/><animateTransform attributeName="transform" type="translate" from="0 24" to="0 0" begin="{beg}s" dur=".5s" fill="freeze"/>'
-    return doc(W,H,f'<rect width="{W}" height="{H}" fill="{NAVY}"/>'
+    return doc(W,H,f'<title>مُسْنَد — msndApp</title><rect width="{W}" height="{H}" fill="{NAVY}"/>'
       f'<defs><mask id="w" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect x="{mx}" y="0" width="0" height="{H}" fill="#fff"><animate attributeName="width" from="0" to="{mw}" begin=".2s" dur="1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .3 1"/></rect></mask></defs>'
       f'<g mask="url(#w)"><svg x="{mx:.1f}" y="{my:.1f}" width="{mw}" height="{mh:.1f}" viewBox="{a:g} {b:g} {c:g} {d:g}">{inner(mk)}</svg></g>'
       f'<g opacity="0">{fade(1.2)}{t}</g><g opacity="0">{fade(1.5)}{t2}</g>')
