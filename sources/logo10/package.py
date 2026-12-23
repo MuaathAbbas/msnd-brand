@@ -65,7 +65,7 @@ V={'1-rose-bag-white-navy':('#ffffff',R,RB,RH,INKN,NAVY,'#ffffff',INKN),
 for n,a in V.items(): save(f'2-icons/store-variants/{n}.svg',variant(*a))
 # Services (including both pin backgrounds), lettering alternatives and edge lights.
 # Each compiler uses the approved marks above. No third-party npm modules needed.
-for script in ('services.cjs','lettering.cjs','edge-motion.cjs'):
+for script in ('services.cjs','lettering.cjs','edge-motion.cjs','draw.cjs'):
     subprocess.run(['node',str(Path(__file__).with_name(script)),str(OUT)],check=True)
 # ---- motion (SMIL, plays in browsers and inside <img>) ----
 def loading(mark,bg=None):
